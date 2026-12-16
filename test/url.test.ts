@@ -29,6 +29,16 @@ describe('getCurrentDomain', () => {
             'a.cdn/namespace'
         )
     })
+    it('does not match substring inside hostname, path prefix, or query string', () => {
+        const domainMap = {
+            'img.example.com': 'source-img.example.com',
+            'a.cdn/namespace': 'b.cdn'
+        }
+        expect(getCurrentDomain('https://img.example.com/a.js', domainMap)).toBe('img.example.com')
+        expect(getCurrentDomain('https://source-img.example.com/a.js', domainMap)).toBe(undefined)
+        expect(getCurrentDomain('https://other.com/?ref=img.example.com', domainMap)).toBe(undefined)
+        expect(getCurrentDomain('https://a.cdn/namespace2/js/1.js', domainMap)).toBe(undefined)
+    })
 })
 
 describe('getUrlPath', () => {

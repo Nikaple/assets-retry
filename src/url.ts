@@ -46,11 +46,33 @@ export const getUrlPath = function(src: string, currentDomain: string) {
  * @param {{ [x: string]: string }} domainMap
  * @returns
  */
+const matchesDomainBoundary = function(src: string, domain: string): boolean {
+    if (!domain) {
+        return false
+    }
+    const idx = src.indexOf(domain)
+    if (idx === -1) {
+        return false
+    }
+    const prefix = src.slice(0, idx)
+    if (prefix !== '' && prefix !== '//' && prefix !== 'http://' && prefix !== 'https://') {
+        return false
+    }
+    const nextChar = src.charAt(idx + domain.length)
+    return (
+        nextChar === '' ||
+        nextChar === '/' ||
+        nextChar === '?' ||
+        nextChar === '#' ||
+        nextChar === ':'
+    )
+}
+
 export const getCurrentDomain = function(src: string, domainMap: DomainMap) {
     return (
         Object.keys(domainMap)
             .filter(function(domain) {
-                return src.indexOf(domain) > -1
+                return matchesDomainBoundary(src, domain)
             })
             // sort by length (relevance)
             .sort((prev, next) => next.length - prev.length)[0]
